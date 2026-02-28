@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line 官方帳號：雲端自動化管理系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutral with Emerald Accents (Stone-50 background, Emerald-600 primary, Stone-800 text) -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive setup wizard and dashboard. It uses a top sticky nav for quick jumps. The content is divided into: 1. Architecture Overview (HTML/CSS diagram), 2. Feature Analysis (Chart.js interactive donut), 3. Interactive Setup Guide (Tabs for Sheets, Code, Triggers to prevent scrolling fatigue), and 4. Usage Accordion. This breaks down a dense technical manual into bite-sized, task-oriented interactive steps. -->
+    <!-- Visualization & Content Choices: 
+         1. System Architecture -> Goal: Inform relationships -> Viz: HTML/CSS Flexbox flow diagram -> Library: Tailwind (NO SVG). 
+         2. Core Features -> Goal: Explore -> Viz: Interactive Donut Chart -> Library: Chart.js Canvas. Clicking slices updates context text. 
+         3. Setup Steps -> Goal: Organize & Process -> Viz: Tabbed Interface & Interactive Checklists -> Library: Vanilla JS. 
+         4. Code Snippet -> Goal: Action -> Viz: Pre-formatted text with Copy Button -> Library: Vanilla JS. 
+         Confirming NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* 嚴格控制圖表容器大小與響應式 */
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 350px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 300px; 
+            max-height: 350px; 
+        }
+        @media (min-width: 768px) { 
+            .chart-container { height: 350px; } 
+        }
+
+        /* 隱藏捲軸但保留捲動功能 (用於程式碼區塊) */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 架構圖連線樣式 */
+        .flow-line {
+            width: 2px;
+            height: 30px;
+            background-color: #10B981;
+            margin: 0 auto;
+        }
+        @media (min-width: 768px) {
+            .flow-line {
+                width: 40px;
+                height: 2px;
+                margin: auto 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased leading-relaxed">
+
+    <!-- 導覽列 -->
+    <nav class="sticky top-0 z-50 bg-white shadow-sm border-b border-stone-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📱</span>
+                    <span class="font-bold text-lg tracking-wide text-stone-900">Line CRM 部署指南</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <button onclick="scrollToSection('overview')" class="text-stone-600 hover:text-emerald-600 transition font-medium">系統總覽</button>
+                    <button onclick="scrollToSection('setup')" class="text-stone-600 hover:text-emerald-600 transition font-medium">部署精靈</button>
+                    <button onclick="scrollToSection('guide')" class="text-stone-600 hover:text-emerald-600 transition font-medium">操作手冊</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- Header / Hero -->
+        <header class="text-center space-y-4 py-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-stone-900 tracking-tight">🚀 Line 官方帳號：雲端自動化管理系統</h1>
+            <p class="text-lg text-stone-600 max-w-2xl mx-auto">
+                將您的 Google 試算表轉化為強大的客戶管理中心。具備隱形紀錄、自動回覆與排程發送功能，完全不干擾真人對話。
+            </p>
+        </header>
+
+        <!-- 系統架構與功能總覽 -->
+        <section id="overview" class="scroll-mt-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-900 border-l-4 border-emerald-500 pl-3">系統總覽與架構</h2>
+                <p class="text-stone-600 mt-2">了解資料如何從客戶端流向您的雲端資料庫，以及本系統提供的四大核心自動化功能。</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                
+                <!-- HTML/CSS 互動架構圖 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+                    <h3 class="text-lg font-semibold mb-6 text-center">資料流向架構圖</h3>
+                    <div class="flex flex-col md:flex-row items-center justify-center space-y-2 md:space-y-0 text-center">
+                        
+                        <!-- Client -->
+                        <div class="bg-stone-100 p-4 rounded-xl w-32 shadow-sm border border-stone-200 transform transition hover:scale-105 cursor-default">
+                            <div class="text-3xl mb-2">👤</div>
+                            <div class="font-bold text-sm">客戶 (Line)</div>
+                        </div>
+                        
+                        <div class="flow-line relative">
+                            <div class="absolute -bottom-1 md:-right-1 md:-bottom-1 text-emerald-500 text-xs">▶</div>
+                        </div>
+
+                        <!-- Webhook -->
+                        <div class="bg-emerald-50 p-4 rounded-xl w-32 shadow-sm border border-emerald-200 transform transition hover:scale-105 cursor-default">
+                            <div class="text-3xl mb-2">⚡</div>
+                            <div class="font-bold text-sm text-emerald-800">GAS Webhook</div>
+                        </div>
+
+                        <div class="flow-line relative">
+                            <div class="absolute -bottom-1 md:-right-1 md:-bottom-1 text-emerald-500 text-xs">▶</div>
+                        </div>
+
+                        <!-- Database -->
+                        <div class="bg-blue-50 p-4 rounded-xl w-32 shadow-sm border border-blue-200 transform transition hover:scale-105 cursor-default">
+                            <div class="text-3xl mb-2">📊</div>
+                            <div class="font-bold text-sm text-blue-800">Google 試算表</div>
+                        </div>
+                    </div>
+                    <div class="mt-8 text-sm text-stone-500 text-center bg-stone-50 p-3 rounded-lg">
+                        💡 提示：所有互動皆由 Google Apps Script (GAS) 在背景處理，實現真正的「隱形紀錄」。
+                    </div>
+                </div>
+
+                <!-- 核心功能互動圖表 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex flex-col items-center">
+                    <h3 class="text-lg font-semibold mb-2">核心功能分佈</h3>
+                    <p class="text-xs text-stone-500 mb-4">點擊圖表區塊查看功能詳情</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="featuresChart"></canvas>
+                    </div>
+
+                    <div id="feature-description" class="mt-4 p-4 bg-emerald-50 rounded-lg text-emerald-900 text-sm w-full min-h-[80px] flex items-center justify-center text-center font-medium transition-all">
+                        請點擊上方圖表區塊以探索各項自動化功能。
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 部署精靈 (互動式頁籤) -->
+        <section id="setup" class="scroll-mt-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-900 border-l-4 border-emerald-500 pl-3">互動部署精靈</h2>
+                <p class="text-stone-600 mt-2">按照以下三個步驟，輕鬆完成系統建置與部署。請依序點擊頁籤進行操作。</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                <!-- Tabs Header -->
+                <div class="flex border-b border-stone-200 overflow-x-auto no-scrollbar bg-stone-50">
+                    <button onclick="switchTab('step1')" id="tab-step1" class="tab-btn flex-1 py-4 px-6 text-center font-bold text-emerald-600 border-b-2 border-emerald-500 bg-white transition-colors whitespace-nowrap">
+                        1. 試算表設定
+                    </button>
+                    <button onclick="switchTab('step2')" id="tab-step2" class="tab-btn flex-1 py-4 px-6 text-center font-medium text-stone-500 border-b-2 border-transparent hover:text-stone-800 hover:bg-stone-100 transition-colors whitespace-nowrap">
+                        2. 程式碼部署
+                    </button>
+                    <button onclick="switchTab('step3')" id="tab-step3" class="tab-btn flex-1 py-4 px-6 text-center font-medium text-stone-500 border-b-2 border-transparent hover:text-stone-800 hover:bg-stone-100 transition-colors whitespace-nowrap">
+                        3. 定時器設置
+                    </button>
+                </div>
+
+                <!-- Tabs Content -->
+                <div class="p-6 md:p-8">
+                    
+                    <!-- Step 1: Sheets -->
+                    <div id="content-step1" class="tab-content space-y-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="text-2xl">📋</span>
+                            <h3 class="text-xl font-bold">建立資料庫結構</h3>
+                        </div>
+                        <p class="text-stone-600">請在 Google 試算表中建立以下 **三個分頁**，名稱必須完全一致，並在第一列設定對應標題：</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Sheet 1 -->
+                            <div class="border border-stone-200 rounded-lg p-4 bg-stone-50">
+                                <div class="font-bold text-emerald-700 mb-2 border-b border-emerald-200 pb-2">客戶名單</div>
+                                <ul class="text-sm space-y-2 font-mono text-stone-700">
+                                    <li>A1: <span class="bg-white px-1 border border-stone-200 rounded">最後互動時間</span></li>
+                                    <li>B1: <span class="bg-white px-1 border border-stone-200 rounded">User ID</span></li>
+                                    <li>C1: <span class="bg-white px-1 border border-stone-200 rounded">LINE 名稱</span></li>
+                                    <li>D1: <span class="bg-white px-1 border border-stone-200 rounded">最後傳送內容</span></li>
+                                </ul>
+                            </div>
+                            <!-- Sheet 2 -->
+                            <div class="border border-stone-200 rounded-lg p-4 bg-stone-50">
+                                <div class="font-bold text-emerald-700 mb-2 border-b border-emerald-200 pb-2">自動回覆設定</div>
+                                <ul class="text-sm space-y-2 font-mono text-stone-700">
+                                    <li>A1: <span class="bg-white px-1 border border-stone-200 rounded">關鍵字</span></li>
+                                    <li>B1: <span class="bg-white px-1 border border-stone-200 rounded">回覆內容</span></li>
+                                </ul>
+                            </div>
+                            <!-- Sheet 3 -->
+                            <div class="border border-stone-200 rounded-lg p-4 bg-stone-50">
+                                <div class="font-bold text-emerald-700 mb-2 border-b border-emerald-200 pb-2">預約發送清單</div>
+                                <ul class="text-sm space-y-2 font-mono text-stone-700">
+                                    <li>A1: <span class="bg-white px-1 border border-stone-200 rounded">預約執行時間</span></li>
+                                    <li>B1: <span class="bg-white px-1 border border-stone-200 rounded">User ID</span></li>
+                                    <li>C1: <span class="bg-white px-1 border border-stone-200 rounded">客戶名稱</span></li>
+                                    <li>D1: <span class="bg-white px-1 border border-stone-200 rounded">訊息內容</span></li>
+                                    <li>E1: <span class="bg-white px-1 border border-stone-200 rounded">狀態</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="flex justify-end mt-6">
+                            <button onclick="switchTab('step2')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-6 rounded-lg transition-colors">下一步：取得程式碼</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Code -->
+                    <div id="content-step2" class="tab-content hidden space-y-6">
+                         <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">💻</span>
+                                <h3 class="text-xl font-bold">部署 GAS 程式碼</h3>
+                            </div>
+                            <button onclick="copyCode()" id="copy-btn" class="flex items-center gap-2 bg-stone-800 hover:bg-stone-700 text-white text-sm font-medium py-1.5 px-4 rounded transition-colors">
+                                <span id="copy-icon">📋</span> 複製程式碼
+                            </button>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4 text-sm text-yellow-800">
+                            <strong>操作提醒：</strong> 在試算表點擊「延伸功能 > Apps Script」，將以下代碼貼入，並務必修改最上方的 <code>TOKEN</code> 與 <code>ID</code>。完成後發布為「網頁應用程式」。
+                        </div>
+
+                        <div class="relative bg-[#1e1e1e] rounded-lg border border-stone-700 overflow-hidden">
+                            <!-- 隱藏的可選取文字區域，用於支援較舊環境的複製 -->
+                            <textarea id="hidden-code-area" class="absolute left-[-9999px] top-0" aria-hidden="true">
+// --- 基礎設定 (請務必填寫) ---
+var CHANNEL_ACCESS_TOKEN = '你的_LINE_ACCESS_TOKEN';
+var SPREADSHEET_ID = '你的_試算表_ID';
+
+// 1. 接收 Line Webhook (紀錄 & 自動回覆)
+function doPost(e) {
+  var contents = JSON.parse(e.postData.contents);
+  var event = contents.events[0];
+  if (!event) return;
+
+  var user_id = event.source.userId;
+  var timestamp = Utilities.formatDate(new Date(), "GMT+8", "yyyy-MM-dd HH:mm:ss");
+  var userName = getUserProfile(user_id);
+  var userMessage = "";
+
+  if (event.type === 'message') {
+    userMessage = event.message.text || "[非文字訊息]";
+    updateOrAddUser(timestamp, user_id, userName, userMessage);
+    if (event.message.type === 'text') {
+      var replyText = findReplyInSheet(userMessage);
+      if (replyText) replyMessage(event.replyToken, replyText);
+    }
+  }
+}
+
+// 2. 更新或新增客戶資料
+function updateOrAddUser(time, id, name, msg) {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName("客戶名單");
+  var data = sheet.getDataRange().getValues();
+  var foundRow = -1;
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][1] === id) { foundRow = i + 1; break; }
+  }
+  if (foundRow !== -1) {
+    sheet.getRange(foundRow, 1).setValue(time);
+    sheet.getRange(foundRow, 3).setValue(name);
+    sheet.getRange(foundRow, 4).setValue(msg);
+  } else {
+    sheet.appendRow([time, id, name, msg]);
+  }
+}
+
+// 3. 搜尋自動回覆內容
+function findReplyInSheet(keyword) {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName("自動回覆設定");
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0] === keyword) return data[i][1];
+  }
+  return null;
+}
+
+// 4. 定時檢查預約發送
+function checkAndSendScheduledMessages() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName("預約發送清單");
+  if (!sheet) return;
+  var data = sheet.getDataRange().getValues();
+  var now = new Date();
+  for (var i = 1; i < data.length; i++) {
+    var scheduledTime = new Date(data[i][0]);
+    var status = data[i][4];
+    if (status === "等待中" && now >= scheduledTime) {
+      pushMessage(data[i][1], data[i][3]);
+      sheet.getRange(i + 1, 5).setValue("已發送");
+    }
+  }
+}
+
+// 5. 選單介面
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('🚀 公司管理系統')
+      .addItem('📢 全員群發公告', 'showPrompt')
+      .addItem('📩 即時回覆客戶', 'replyToSelectedUser')
+      .addItem('⏰ 預約發送訊息', 'scheduleMessage')
+      .addToUi();
+}
+
+function showPrompt() {
+  var ui = SpreadsheetApp.getUi();
+  var result = ui.prompt('📢 全員群發', '請輸入公告內容：', ui.ButtonSet.OK_CANCEL);
+  if (result.getSelectedButton() == ui.Button.OK) {
+    var text = result.getResponseText();
+    var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName("客戶名單");
+    var userIds = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).getValues();
+    userIds.forEach(function(row) { if (row[0]) pushMessage(row[0], text); });
+    ui.alert('群發已完成！');
+  }
+}
+
+function replyToSelectedUser() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var row = sheet.getActiveCell().getRow();
+  var userId = sheet.getRange(row, 2).getValue();
+  var userName = sheet.getRange(row, 3).getValue();
+  if (!userId || row === 1) { SpreadsheetApp.getUi().alert('請選中客戶名單中的列！'); return; }
+  var result = SpreadsheetApp.getUi().prompt('📩 即時回覆', '回覆給：' + userName, SpreadsheetApp.getUi().ButtonSet.OK_CANCEL);
+  if (result.getSelectedButton() == SpreadsheetApp.getUi().Button.OK) {
+    pushMessage(userId, result.getResponseText());
+  }
+}
+
+function scheduleMessage() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var row = sheet.getActiveCell().getRow();
+  var userId = sheet.getRange(row, 2).getValue();
+  var userName = sheet.getRange(row, 3).getValue();
+  if (!userId || row === 1) { SpreadsheetApp.getUi().alert('請選中客戶所在的列！'); return; }
+  var timeRes = SpreadsheetApp.getUi().prompt('⏰ 預約時間', '格式: 2026/12/25 09:00', SpreadsheetApp.getUi().ButtonSet.OK_CANCEL);
+  var msgRes = SpreadsheetApp.getUi().prompt('⏰ 預約內容', '輸入訊息：', SpreadsheetApp.getUi().ButtonSet.OK_CANCEL);
+  if (timeRes.getSelectedButton() == SpreadsheetApp.getUi().Button.OK && msgRes.getSelectedButton() == SpreadsheetApp.getUi().Button.OK) {
+    SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName("預約發送清單")
+      .appendRow([timeRes.getResponseText(), userId, userName, msgRes.getResponseText(), "等待中"]);
+    SpreadsheetApp.getUi().alert('預約已排入！');
+  }
+}
+
+function getUserProfile(id) {
+  var url = 'https://api.line.me/v2/bot/profile/' + id;
+  try {
+    var res = UrlFetchApp.fetch(url, {'headers': {'Authorization': 'Bearer ' + CHANNEL_ACCESS_TOKEN}});
+    return JSON.parse(res.getContentText()).displayName;
+  } catch (e) { return "未知用戶"; }
+}
+
+function replyMessage(token, text) {
+  var url = 'https://api.line.me/v2/bot/message/reply';
+  UrlFetchApp.fetch(url, {'headers': {'Content-Type': 'application/json','Authorization': 'Bearer ' + CHANNEL_ACCESS_TOKEN},'method': 'post','payload': JSON.stringify({'replyToken': token,'messages': [{'type': 'text','text': text}]})});
+}
+
+function pushMessage(id, text) {
+  var url = 'https://api.line.me/v2/bot/message/push';
+  UrlFetchApp.fetch(url, {'headers': {'Content-Type': 'application/json','Authorization': 'Bearer ' + CHANNEL_ACCESS_TOKEN},'method': 'post','payload': JSON.stringify({'to': id,'messages': [{'type': 'text','text': text}]})});
+}
+</textarea>
+                            <pre class="p-4 overflow-x-auto text-sm font-mono text-emerald-400 h-96"><code><span class="text-stone-500">// --- 基礎設定 (請務必填寫) ---</span>
+<span class="text-pink-400">var</span> CHANNEL_ACCESS_TOKEN = <span class="text-yellow-300">'你的_LINE_ACCESS_TOKEN'</span>;
+<span class="text-pink-400">var</span> SPREADSHEET_ID = <span class="text-yellow-300">'你的_試算表_ID'</span>;
+
+<span class="text-stone-500">// 1. 接收 Line Webhook (紀錄 & 自動回覆)</span>
+<span class="text-blue-400">function</span> <span class="text-yellow-200">doPost</span>(e) {
+  <span class="text-pink-400">var</span> contents = <span class="text-blue-300">JSON</span>.parse(e.postData.contents);
+  <span class="text-pink-400">var</span> event = contents.events[<span class="text-orange-300">0</span>];
+  <span class="text-pink-400">if</span> (!event) <span class="text-pink-400">return</span>;
+  ...
+  <span class="text-stone-500">// (完整程式碼請點擊上方複製按鈕)</span>
+}</code></pre>
+                        </div>
+                        <div class="flex justify-between mt-6">
+                            <button onclick="switchTab('step1')" class="text-stone-500 hover:text-stone-800 font-medium py-2 px-4 transition-colors">← 上一步</button>
+                            <button onclick="switchTab('step3')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-6 rounded-lg transition-colors">下一步：設定定時器</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Triggers -->
+                    <div id="content-step3" class="tab-content hidden space-y-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="text-2xl">⏰</span>
+                            <h3 class="text-xl font-bold">設置 GAS 定時觸發器</h3>
+                        </div>
+                        <p class="text-stone-600">為了讓系統能自動檢查並發送「預約發送清單」中的訊息，必須完成計時器設定：</p>
+                        
+                        <!-- 互動式 Checklist -->
+                        <div class="space-y-3 bg-stone-50 p-6 rounded-xl border border-stone-200">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" class="mt-1 w-5 h-5 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" onchange="updateProgress()">
+                                <span class="text-stone-700 group-hover:text-stone-900 transition-colors">在 GAS 編輯器左側導覽列中，點擊 <strong>「鬧鐘圖示 (觸發器)」</strong>。</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" class="mt-1 w-5 h-5 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" onchange="updateProgress()">
+                                <span class="text-stone-700 group-hover:text-stone-900 transition-colors">點擊右下角的 <strong>「+ 新增觸發器」</strong>。</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" class="mt-1 w-5 h-5 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" onchange="updateProgress()">
+                                <div class="text-stone-700 group-hover:text-stone-900 transition-colors">
+                                    在設定視窗中選擇以下參數：
+                                    <ul class="list-disc ml-5 mt-2 space-y-1 text-sm text-stone-600">
+                                        <li>執行功能：<code class="bg-white px-1 border border-stone-200 rounded text-emerald-700">checkAndSendScheduledMessages</code></li>
+                                        <li>活動來源：<code class="bg-white px-1 border border-stone-200 rounded">時間驅動</code></li>
+                                        <li>觸發器類型：<code class="bg-white px-1 border border-stone-200 rounded">分鐘定時器</code></li>
+                                        <li>分鐘間隔：<code class="bg-white px-1 border border-stone-200 rounded">每分鐘</code></li>
+                                    </ul>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" class="mt-1 w-5 h-5 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" onchange="updateProgress()">
+                                <span class="text-stone-700 group-hover:text-stone-900 transition-colors">點擊 <strong>「儲存」</strong> 並完成 Google 帳號安全性授權（進階 -> 前往專案 -> 允許）。</span>
+                            </label>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="mt-4">
+                            <div class="flex justify-between text-sm mb-1 text-stone-500 font-medium">
+                                <span>設定進度</span>
+                                <span id="progress-text">0%</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2.5">
+                                <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between mt-6">
+                            <button onclick="switchTab('step2')" class="text-stone-500 hover:text-stone-800 font-medium py-2 px-4 transition-colors">← 上一步</button>
+                            <button onclick="scrollToSection('guide')" class="bg-stone-800 hover:bg-stone-900 text-white font-medium py-2 px-6 rounded-lg transition-colors shadow-sm">完成！查看操作手冊</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 操作手冊 (Accordion) -->
+        <section id="guide" class="scroll-mt-20 mb-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-900 border-l-4 border-emerald-500 pl-3">操作手冊</h2>
+                <p class="text-stone-600 mt-2">系統建置完成後，請參考以下說明進行日常的客戶管理與對話操作。</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Accordion Item 1 -->
+                <div class="border border-stone-200 rounded-xl bg-white overflow-hidden">
+                    <button class="accordion-btn w-full px-6 py-4 text-left font-semibold text-lg flex justify-between items-center text-stone-800 hover:bg-stone-50 focus:outline-none" onclick="toggleAccordion(this)">
+                        <span>🔍 1. 如何設定自動回覆？</span>
+                        <span class="transform transition-transform duration-200 text-stone-400">▼</span>
+                    </button>
+                    <div class="accordion-content hidden px-6 py-4 text-stone-600 border-t border-stone-100 bg-stone-50">
+                        <p>請前往試算表的 <strong>「自動回覆設定」</strong> 分頁：</p>
+                        <ul class="list-disc ml-5 mt-2 space-y-1">
+                            <li>在 <strong>A 欄</strong> 填寫觸發的「關鍵字」（例如：地址、營業時間）。</li>
+                            <li>在 <strong>B 欄</strong> 填寫對應的「回覆內容」。</li>
+                        </ul>
+                        <p class="mt-2 text-sm text-emerald-700 bg-emerald-50 p-2 rounded inline-block">💡 提示：設定修改後會立即生效，不需重新部署程式碼。</p>
+                    </div>
+                </div>
+
+                <!-- Accordion Item 2 -->
+                <div class="border border-stone-200 rounded-xl bg-white overflow-hidden">
+                    <button class="accordion-btn w-full px-6 py-4 text-left font-semibold text-lg flex justify-between items-center text-stone-800 hover:bg-stone-50 focus:outline-none" onclick="toggleAccordion(this)">
+                        <span>📢 2. 如何群發公告？</span>
+                        <span class="transform transition-transform duration-200 text-stone-400">▼</span>
+                    </button>
+                    <div class="accordion-content hidden px-6 py-4 text-stone-600 border-t border-stone-100 bg-stone-50">
+                        <p>透過試算表頂部的自訂選單，您可以一鍵向所有紀錄在案的客戶發送訊息：</p>
+                        <ol class="list-decimal ml-5 mt-2 space-y-1">
+                            <li>在試算表上方工具列，點擊 <strong>「🚀 公司管理系統」</strong> 選單。</li>
+                            <li>選擇 <strong>「📢 全員群發公告」</strong>。</li>
+                            <li>在彈出的對話框中輸入公告內容並送出即可。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Accordion Item 3 -->
+                <div class="border border-stone-200 rounded-xl bg-white overflow-hidden">
+                    <button class="accordion-btn w-full px-6 py-4 text-left font-semibold text-lg flex justify-between items-center text-stone-800 hover:bg-stone-50 focus:outline-none" onclick="toggleAccordion(this)">
+                        <span>⏰ 3. 如何預約排程發送？</span>
+                        <span class="transform transition-transform duration-200 text-stone-400">▼</span>
+                    </button>
+                    <div class="accordion-content hidden px-6 py-4 text-stone-600 border-t border-stone-100 bg-stone-50">
+                        <p>若需要針對特定客戶設定未來發送的提醒訊息：</p>
+                        <ol class="list-decimal ml-5 mt-2 space-y-1">
+                            <li>在 <strong>「客戶名單」</strong> 分頁中，選中目標客戶所在的那一列。</li>
+                            <li>點擊試算表選單 <strong>「🚀 公司管理系統」 > 「⏰ 預約發送訊息」</strong>。</li>
+                            <li>依照提示輸入時間（格式：<code>YYYY/MM/DD HH:mm</code>）與訊息內容。</li>
+                        </ol>
+                        <p class="mt-2 text-sm">系統會將任務存入「預約發送清單」，並由背景計時器在指定時間自動發出。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 text-center text-sm">
+        <p>© 2026 Line 官方帳號 CRM 系統導覽</p>
+    </footer>
+
+    <!-- 邏輯腳本 -->
+    <script>
+        // 平滑滾動功能
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 頁籤切換邏輯 (部署精靈)
+        function switchTab(tabId) {
+            // 隱藏所有內容
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // 重置所有按鈕樣式
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('text-emerald-600', 'border-emerald-500', 'bg-white', 'font-bold');
+                el.classList.add('text-stone-500', 'border-transparent');
+            });
+
+            // 顯示目標內容
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+            // 啟動目標按鈕樣式
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.remove('text-stone-500', 'border-transparent');
+            activeBtn.classList.add('text-emerald-600', 'border-emerald-500', 'bg-white', 'font-bold');
+        }
+
+        // 複製程式碼邏輯 (使用 document.execCommand 支援舊版/iFrame環境)
+        function copyCode() {
+            const codeArea = document.getElementById('hidden-code-area');
+            codeArea.select();
+            codeArea.setSelectionRange(0, 99999); // 手機相容
+
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById('copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<span>✅</span> 已複製';
+                btn.classList.add('bg-emerald-600');
+                btn.classList.remove('bg-stone-800');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('bg-emerald-600');
+                    btn.classList.add('bg-stone-800');
+                }, 2000);
+            } catch (err) {
+                alert('複製失敗，請手動選取程式碼複製。');
+            }
+        }
+
+        // Checklist 進度條更新邏輯
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('#content-step3 input[type="checkbox"]');
+            const total = checkboxes.length;
+            const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const percent = Math.round((checked / total) * 100);
+            
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = percent + '%';
+        }
+
+        // 手風琴 (Accordion) 切換邏輯
+        function toggleAccordion(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('span:last-child');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+                btn.classList.add('bg-stone-50');
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+                btn.classList.remove('bg-stone-50');
+            }
+        }
+
+        // 初始化 Chart.js 圖表
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('featuresChart').getContext('2d');
+            
+            // 資料定義
+            const featuresData = {
+                labels: ['隱形紀錄', '自動回覆', '全員群發', '預約發送'],
+                datasets: [{
+                    data: [25, 25, 25, 25],
+                    backgroundColor: [
+                        '#10B981', // Emerald 500
+                        '#34D399', // Emerald 400
+                        '#059669', // Emerald 600
+                        '#047857'  // Emerald 700
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 4
+                }]
+            };
+
+            // 描述文本映射
+            const descriptions = {
+                0: "<strong>👥 隱形紀錄：</strong> 系統會在背景默默記錄客戶名稱與 User ID，完全不干擾您在 Line 後台的真人對話。",
+                1: "<strong>🤖 自動回覆：</strong> 可在表格設定關鍵字對照表，當客戶傳送指定文字時，系統即時自動回覆對應內容。",
+                2: "<strong>📢 全員群發：</strong> 讀取客戶名單中的所有有效 ID，一鍵將活動公告或重要訊息發送給所有客戶。",
+                3: "<strong>⏰ 預約發送：</strong> 透過 GAS 分鐘定時器，針對特定客戶在指定的時間點精準發送提醒或推播。"
+            };
+
+            const myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: featuresData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { family: "'Segoe UI', sans-serif" },
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' 點擊查看說明';
+                                }
+                            }
+                        }
+                    },
+                    onClick: (e, activeElements) => {
+                        const descBox = document.getElementById('feature-description');
+                        if (activeElements.length > 0) {
+                            const dataIndex = activeElements[0].index;
+                            descBox.innerHTML = descriptions[dataIndex];
+                            descBox.classList.add('bg-emerald-100');
+                            setTimeout(() => descBox.classList.remove('bg-emerald-100'), 300);
+                        } else {
+                            descBox.innerHTML = "請點擊上方圖表區塊以探索各項自動化功能。";
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
