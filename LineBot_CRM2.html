@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>房東神隊友：自動化租屋管理系統全攻略</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #27ae60;
+            --accent: #e67e22;
+            --info: #3498db;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg);
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.8;
+        }
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        h1 { color: var(--primary); font-size: 2.2em; margin-bottom: 10px; }
+        h2 { 
+            color: var(--secondary); 
+            border-bottom: 3px solid var(--secondary);
+            padding-bottom: 10px;
+            margin-top: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h3 { 
+            color: var(--primary); 
+            margin-top: 30px; 
+            background: #f8f9fa;
+            padding: 5px 15px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .alert-box {
+            background: #e8f4fd;
+            border-left: 5px solid var(--info);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .step-box {
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .step-number {
+            background: var(--secondary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            font-size: 0.95em;
+        }
+        th, td { 
+            padding: 12px 15px; 
+            border: 1px solid #eee; 
+            text-align: left; 
+        }
+        th { background: #f8f9fa; color: var(--primary); }
+        
+        .tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .tag-req { background: #fee2e2; color: #dc2626; }
+        .tag-opt { background: #f3f4f6; color: #4b5563; }
+        .tag-sys { background: #dcfce7; color: #166534; }
+        .formula { font-family: 'Courier New', monospace; color: #c0392b; font-size: 0.9em; background: #fff5f5; padding: 2px 4px; border-radius: 3px; }
+
+        .code-container {
+            position: relative;
+            background: #282c34;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #abb2bf;
+        }
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #5c6370;
+            font-size: 0.8em;
+            text-transform: uppercase;
+        }
+        pre {
+            margin: 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .copy-hint {
+            color: var(--info);
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .print-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-text {
+            text-align: center; 
+            color: #7f8c8d; 
+            margin: 50px 0;
+            font-size: 0.9em;
+        }
+
+        @media print {
+            .navbar, .print-btn { display: none; }
+            .container { box-shadow: none; margin: 0; width: 100%; max-width: 100%; padding: 20px; }
+            body { background: white; }
+            h2 { page-break-before: always; }
+            .code-container { background: #f8f9fa; color: #333; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div style="font-weight: bold; font-size: 1.2em;">租屋自動化管理系統全攻略</div>
+    <button class="print-btn" onclick="window.print()">
+        <i class="fas fa-print"></i> 儲存 PDF / 列印
+    </button>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1>🏠 房東神隊友系統教學手冊</h1>
+        <p>Google 試算表 x LINE Messaging API 整合方案</p>
+    </div>
+
+    <div class="alert-box">
+        <strong>💡 最新自動化更新：</strong><br>
+        1. <strong>夏季電費：</strong> 6-9 月自動判斷 $6/度，其餘月份 $5/度。<br>
+        2. <strong>水費計算：</strong> 自動抓取主表人數，以每人 $100/月計算。
+    </div>
+
+    <h2><i class="fas fa-table"></i> 第一章：Google 試算表欄位清單</h2>
+    <p>請建立一個新的 Google 試算表，並精確命名以下分頁：</p>
+
+    <h3>1. 房客資料主表</h3>
+    <table>
+        <thead>
+            <tr><th>欄位</th><th>標題名稱</th><th>屬性</th><th>說明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>A</td><td>房間編號</td><td><span class="tag tag-req">必填</span></td><td>例如：101室。</td></tr>
+            <tr><td>B</td><td>房客姓名</td><td><span class="tag tag-req">必填</span></td><td>稱謂。</td></tr>
+            <tr><td>C</td><td>身分證字號</td><td><span class="tag tag-opt">選填</span></td><td>管理用。</td></tr>
+            <tr><td>D</td><td>聯絡電話</td><td><span class="tag tag-opt">選填</span></td><td>管理用。</td></tr>
+            <tr><td>E</td><td>房客人數</td><td><span class="tag tag-req">必填</span></td><td><strong>計算水費依據。</strong> 請填數字。</td></tr>
+            <tr><td>F</td><td>合約起始日</td><td><span class="tag tag-opt">選填</span></td><td>管理用。</td></tr>
+            <tr><td>G</td><td>合約結束日</td><td><span class="tag tag-opt">選填</span></td><td>管理用。</td></tr>
+            <tr><td>H</td><td>每月房租</td><td><span class="tag tag-req">必填</span></td><td>固定月租金。</td></tr>
+            <tr><td>I</td><td>押金金額</td><td><span class="tag tag-opt">選填</span></td><td>管理用。</td></tr>
+            <tr><td>J</td><td>LINE ID</td><td><span class="tag tag-req">必填</span></td><td>發送關鍵。</td></tr>
+        </tbody>
+    </table>
+
+    <h3>2. 抄表紀錄表</h3>
+    <table>
+        <thead>
+            <tr><th>欄位</th><th>標題名稱</th><th>說明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>A</td><td>年份</td><td>例如：2026</td></tr>
+            <tr><td>B</td><td>月份</td><td>例如：3 (系統判斷電費之依據)</td></tr>
+            <tr><td>C</td><td>抄表日期</td><td>格式：2026/03/01</td></tr>
+            <tr><td>D 之後</td><td>房間編號</td><td>標題須與主表「房間編號」一致。</td></tr>
+        </tbody>
+    </table>
+
+    <h3>3. 每月帳單計算表</h3>
+    <table>
+        <thead>
+            <tr><th>欄位</th><th>標題名稱</th><th>屬性</th><th>建議公式 / 說明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>A</td><td>房客姓名</td><td><span class="tag tag-sys">自動</span></td><td>系統填入。</td></tr>
+            <tr><td>B</td><td>房間編號</td><td><span class="tag tag-sys">自動</span></td><td>系統填入。</td></tr>
+            <tr><td>C</td><td>上月度數</td><td><span class="tag tag-sys">自動</span></td><td>系統填入。</td></tr>
+            <tr><td>D</td><td>本月度數</td><td><span class="tag tag-sys">自動</span></td><td>系統填入。</td></tr>
+            <tr><td>E</td><td>本月用電度數</td><td><span class="tag tag-sys">自動</span></td><td><span class="formula">=D2 - C2</span></td></tr>
+            <tr><td>F</td><td>電費單價</td><td><span class="tag tag-sys">自動</span></td><td>夏季 $6 / 非夏季 $5。</td></tr>
+            <tr><td>G</td><td>電費小計</td><td><span class="tag tag-sys">自動</span></td><td><span class="formula">=E2 * F2</span></td></tr>
+            <tr><td>H</td><td>房租</td><td><span class="tag tag-sys">自動</span></td><td>抓取主表金額。</td></tr>
+            <tr><td>I</td><td>水費</td><td><span class="tag tag-sys">自動</span></td><td>人數 x $100 (系統自動填入)。</td></tr>
+            <tr><td>J</td><td>本月總計</td><td><span class="tag tag-sys">自動</span></td><td><span class="formula">=G2 + H2 + I2</span></td></tr>
+            <tr><td>K</td><td>發送狀態</td><td><span class="tag tag-sys">系統專用</span></td><td>標記「✅ 已發送」。</td></tr>
+        </tbody>
+    </table>
+
+    <h2><i class="fas fa-tools"></i> 第二章：安裝與佈署步驟</h2>
+
+    <div class="step-box">
+        <div class="step-number">1</div>
+        <h3>LINE 開發者平台設定</h3>
+        <p>1. 前往 <a href="https://developers.line.biz/" target="_blank">LINE Developers</a> 建立 Messaging API Channel。<br>
+           2. 取得 <strong>Channel access token</strong>。</p>
+    </div>
+
+    <div class="step-box">
+        <div class="step-number">2</div>
+        <h3>貼入 Google Apps Script 腳本</h3>
+        <p>在試算表中點擊「擴充功能」 > 「Apps Script」，將下方內容全選覆蓋貼上：</p>
+        
+        <span class="copy-hint">👇 已整合電費與水費自動計算邏輯：</span>
+        <div class="code-container">
+            <div class="code-header">landlord_core_script.js</div>
+<pre>
+/**
+ * 🏠 房東神隊友：自動化租屋管理系統核心腳本
+ */
+
+const ACCESS_TOKEN = "你的_LINE_CHANNEL_ACCESS_TOKEN";
+
+// 費率定義
+const SUMMER_PRICE = 6;     // 6-9月電費
+const REGULAR_PRICE = 5;    // 其他月份電費
+const WATER_PER_PERSON = 100; // 每人水費
+
+function onOpen() {
+  const ui = SpreadsheetApp.getUi();
+  ui.createMenu('🏠 房東工具')
+    .addItem('🚀 發送本月帳單', 'sendMonthlyBills')
+    .addSeparator()
+    .addItem('📅 執行預約發送', 'processScheduledMessages')
+    .addToUi();
+}
+
+function doPost(e) {
+  try {
+    const event = JSON.parse(e.postData.contents).events[0];
+    const replyToken = event.replyToken;
+    const userId = event.source.userId;
+    const userMsg = event.message.text.trim();
+
+    if (userMsg.indexOf("登記：") === 0) {
+      const userName = userMsg.split("：")[1];
+      const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("LINE 綁定申請表");
+      sheet.appendRow([new Date(), userName, "取得中...", userId]);
+      replyLine(replyToken, "✅ 登記成功！房東核對後即可開始接收電子帳單。");
+    }
+  } catch (err) { console.log(err); }
+}
+
+function sendMonthlyBills() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const calcSheet = ss.getSheetByName("每月帳單計算表");
+  const mainSheet = ss.getSheetByName("房客資料主表");
+  const recordSheet = ss.getSheetByName("抄表紀錄表");
+  const logSheet = ss.getSheetByName("發送紀錄備存表");
+  
+  const calcData = calcSheet.getDataRange().getValues();
+  const mainData = mainSheet.getDataRange().getValues();
+  
+  // 取得最新抄表月份判斷電費
+  const lastRecordRow = recordSheet.getLastRow();
+  const recordMonth = recordSheet.getRange(lastRecordRow, 2).getValue(); 
+  const currentPrice = (recordMonth >= 6 && recordMonth <= 9) ? SUMMER_PRICE : REGULAR_PRICE;
+
+  const headers = calcData[0];
+  const roomIdx = headers.indexOf("房間編號");
+  const nameIdx = headers.indexOf("房客姓名");
+  const powerUsedIdx = headers.indexOf("本月用電度數");
+  const priceIdx = headers.indexOf("電費單價");
+  const waterIdx = headers.indexOf("水費");
+  const rentIdx = headers.indexOf("房租");
+  const totalIdx = headers.indexOf("本月總計");
+  const statusIdx = headers.indexOf("發送狀態");
+  
+  let count = 0;
+  for (let i = 1; i < calcData.length; i++) {
+    const row = calcData[i];
+    if (row[statusIdx] === "✅ 已發送") continue;
+
+    const roomNum = row[roomIdx];
+    
+    // 從主表搜尋人數與 LINE ID
+    let lineId = "";
+    let personCount = 1;
+    let rentAmount = 0;
+    for (let j = 1; j < mainData.length; j++) {
+      if (mainData[j][0] == roomNum) {
+        personCount = mainData[j][4] || 1; // E 欄: 人數
+        rentAmount = mainData[j][7] || 0;   // H 欄: 房租
+        lineId = mainData[j][9];           // J 欄: LINE ID
+        break;
+      }
+    }
+
+    const waterBill = personCount * WATER_PER_PERSON;
+    
+    // 更新計算表欄位數值
+    calcSheet.getRange(i + 1, priceIdx + 1).setValue(currentPrice);
+    calcSheet.getRange(i + 1, waterIdx + 1).setValue(waterBill);
+    calcSheet.getRange(i + 1, rentIdx + 1).setValue(rentAmount);
+
+    // 重新取得整行最新資料（包含公式算好的總計）
+    const updatedRow = calcSheet.getRange(i + 1, 1, 1, headers.length).getValues()[0];
+    const totalAmount = updatedRow[totalIdx];
+    const userName = updatedRow[nameIdx];
+    const powerUsed = updatedRow[powerUsedIdx];
+
+    if (lineId && lineId.indexOf("U") === 0) {
+      const message = `🏠 ${roomNum} ${userName} 您好：\n\n本月帳單 (${recordMonth}月)\n💡 電費：$${currentPrice}/度 × ${powerUsed}度\n💧 水費：$${WATER_PER_PERSON}/人 × ${personCount}人 = $${waterBill}\n🛌 房租：$${rentAmount}\n💰 應繳總額：$${totalAmount} 元\n\n請準時繳費，謝謝。`;
+      
+      if (pushLine(lineId, message)) {
+        calcSheet.getRange(i + 1, statusIdx + 1).setValue("✅ 已發送");
+        logSheet.appendRow([new Date(), roomNum, userName, message]);
+        count++;
+      }
+    }
+  }
+  SpreadsheetApp.getUi().alert("發送完成！本月電費 $" + currentPrice + "，水費已按人數計算。共計發出 " + count + " 份。");
+}
+
+function processScheduledMessages() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const scheduleSheet = ss.getSheetByName("預約發送排程");
+  const mainSheet = ss.getSheetByName("房客資料主表");
+  const data = scheduleSheet.getDataRange().getValues();
+  const mainData = mainSheet.getDataRange().getValues();
+  const now = new Date();
+
+  for (let i = 1; i < data.length; i++) {
+    const [time, roomNum, msg, status] = data[i];
+    if (status === "✅ 已執行" || !time) continue;
+    if (new Date(time) <= now) {
+      let lineId = "";
+      for (let j = 1; j < mainData.length; j++) {
+        if (mainData[j][0] == roomNum) { lineId = mainData[j][9]; break; }
+      }
+      if (lineId && pushLine(lineId, "📢 通知：\n" + msg)) {
+        scheduleSheet.getRange(i + 1, 4).setValue("✅ 已執行");
+      }
+    }
+  }
+}
+
+function replyLine(replyToken, text) {
+  const url = "https://api.line.me/v2/bot/message/reply";
+  const payload = { replyToken: replyToken, messages: [{ type: "text", text: text }] };
+  UrlFetchApp.fetch(url, {
+    method: "post",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + ACCESS_TOKEN },
+    payload: JSON.stringify(payload)
+  });
+}
+
+function pushLine(userId, text) {
+  const url = "https://api.line.me/v2/bot/message/push";
+  const payload = { to: userId, messages: [{ type: "text", text: text }] };
+  const options = {
+    method: "post",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + ACCESS_TOKEN },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  };
+  const response = UrlFetchApp.fetch(url, options);
+  return response.getResponseCode() === 200;
+}
+</pre>
+        </div>
+    </div>
+
+    <div class="step-box">
+        <div class="step-number">3</div>
+        <h3>部署與 Webhook</h3>
+        <p>部署為網頁應用程式，權限設為「所有人」，並將網址貼回 LINE Webhook 設定。</p>
+    </div>
+
+    <h2><i class="fas fa-play"></i> 第三章：日常操作 SOP</h2>
+    <p>1. <strong>登記房客：</strong> 確保主表 **E 欄（人數）**、**H 欄（租金）** 與 **J 欄（LINE ID）** 已填妥。<br>
+       2. <strong>發送帳單：</strong> 執行「發送本月帳單」，系統會自動計算水電費並產生明細發送。</p>
+
+</div>
+
+<div class="footer-text">
+    &copy; 2026 租屋自動化管理系統手冊 - 全力協助您的租賃事業
+</div>
+
+</body>
+</html>
